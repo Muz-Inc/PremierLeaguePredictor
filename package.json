@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@clerk/react": "^6.12.10",
+    "@hello-pangea/dnd": "^18.0.1"
+  }
+}

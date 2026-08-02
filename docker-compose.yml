@@ -1,0 +1,55 @@
+services:
+  backend:
+    env_file:
+      - ./backend/.env
+    build:
+      context: ./backend
+    environment:
+      - DB_PATH=/data/predictions.db
+    volumes:
+      - db_data:/data
+      - ./backend/.env:/app/.env:ro
+    ports:
+      - "8100:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/docs', timeout=5)\" || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_CLERK_PUBLISHABLE_KEY=${VITE_CLERK_PUBLISHABLE_KEY}
+        - VITE_API_BASE_URL=${VITE_API_BASE_URL:-/api}
+    ports:
+      - "8090:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    # Keep frontend probe tool-free so nginx:alpine doesn't fail on missing curl/wget.
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # Dials out to Cloudflare's edge — no inbound ports or port forwarding needed
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: pl-predictor-tunnel
+    command: tunnel --no-autoupdate --protocol auto --ha-connections 4 run
+    environment:
+      - TUNNEL_TOKEN=${CF_TUNNEL_TOKEN}
+    depends_on:
+      frontend:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  db_data:
