@@ -7,7 +7,6 @@ export const LeaderboardEntryCard = ({ entry, rank }) => {
         <div className="min-w-0 flex-1">
           <p className="text-slate-400 font-semibold">#{rank}</p>
           <p className="font-semibold text-slate-100 truncate">{displayName}</p>
-          <p className="text-slate-500 text-xs truncate">{entry.user_id}</p>
         </div>
         <div className="grid grid-cols-2 gap-4 text-right text-slate-200 sm:gap-6">
           <div>
