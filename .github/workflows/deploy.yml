@@ -7,8 +7,8 @@ on:
 env:
   REGISTRY: ghcr.io
   # Replace 'your-username-or-org' with your actual GitHub username or org name
-  FRONTEND_IMAGE: ghcr.io/${{ github.repository_owner }}/app-frontend
-  BACKEND_IMAGE: ghcr.io/${{ github.repository_owner }}/app-backend
+  FRONTEND_IMAGE: ghcr.io/muz-inc/app-frontend
+  BACKEND_IMAGE: ghcr.io/muz-inc/app-backend
 
 jobs:
   build-and-push:
