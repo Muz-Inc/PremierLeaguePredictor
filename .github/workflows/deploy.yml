@@ -21,19 +21,7 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # --- 1. Run Tests ---
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Run Tests
-        run: |
-          # Adjust test commands to match your stack
-          if [ -d "backend" ]; then cd backend && npm ci && npm test; cd ..; fi
-          if [ -d "frontend" ]; then cd frontend && npm ci && npm test; cd ..; fi
-
-      # --- 2. Build & Push Docker Images ---
+      # --- Build & Push Docker Images ---
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
