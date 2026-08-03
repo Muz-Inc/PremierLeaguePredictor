@@ -2,10 +2,10 @@ import { SignedIn, UserButton } from '@clerk/clerk-react';
 
 export const LandingNav = ({ landingTab, onTabChange, onHelpClick }) => (
   <nav className="bg-slate-950 border-b border-slate-800 sticky top-0 z-50 shadow-md">
-    <div className="max-w-7xl mx-auto flex items-center justify-between px-3 py-3">
+    <div className="max-w-7xl mx-auto flex items-center justify-between px-3 py-1.5">
       <div className="flex items-center gap-2">
-        <h1 className="text-xl sm:text-2xl font-bold text-emerald-400 tracking-tight">26/27 PL Predictor</h1>
-        <span className="hidden sm:inline-block px-3 py-1 bg-slate-800 rounded-full text-slate-500 text-xs font-semibold">v1.0.0</span>
+        <img src="/logo.png" alt="PL Predictor" className="inline-block w-14 h-14" />
+        <h1 className="text-xl sm:text-2xl font-bold text-emerald-400 tracking-tight items-center">26/27 PL Predictor</h1>
       </div>
       <div className="flex items-center gap-3">
         <button
@@ -14,7 +14,6 @@ export const LandingNav = ({ landingTab, onTabChange, onHelpClick }) => (
         >
           Help
         </button>
-        <span className="text-sm font-semibold tracking-wide text-slate-600 hidden sm:inline-block">For the Bhoys</span>
         <div className="flex items-center gap-2 py-1.5 px-3 rounded-full">
           <SignedIn>
             <UserButton />
