@@ -62,15 +62,10 @@ export const PredictionViewPage = () => {
   }, [saveToastMessage]);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white select-none">
-      <ViewNav
-        viewingUserName={viewingUserName}
-        viewingOwnPredictions={viewingOwnPredictions}
-        onDashboard={() => setIsEditing(false)}
-        onHelpClick={() => setShowHelpModal(true)}
-      />
+      
+    <>
 
-      <main className="max-w-2xl mx-auto py-8 px-3 sm:py-12 sm:px-6 space-y-8">
+      <main className="max-w-2xl mx-auto px-3 sm:px-6 space-y-8">
         <section className="bg-slate-950 rounded-3xl border border-slate-800 p-6 shadow-xl">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -138,7 +133,7 @@ export const PredictionViewPage = () => {
       )}
 
       <HelpModal open={showHelpModal} onClose={() => setShowHelpModal(false)} />
-    </div>
+    </>
   );
 };
 

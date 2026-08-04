@@ -18,7 +18,8 @@ export const UsersPage = () => {
   };
 
   return (
-    <>
+    <section className="bg-slate-950 rounded-3xl border border-slate-800 p-6 shadow-xl">
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 pb-6 border-b border-slate-800">
         <div>
           <p className="text-sm text-slate-400 uppercase tracking-widest">Logged in as</p>
@@ -64,6 +65,7 @@ export const UsersPage = () => {
           ))}
         </div>
       )}
-    </>
+    </section>
+
   )
 };
