@@ -6,6 +6,7 @@ import { PredictionControls } from '../components/Prediction/PredictionControls'
 import { HelpModal } from '../components/Shared/HelpModal';
 import { usePredictions } from '../hooks/usePredictions';
 import { KICKOFF_DEADLINE } from '../constants/teams';
+import { formatDeadlineForUser } from '../utils/dateUtils';
 
 export const PredictionViewPage = () => {
   const { userId } = useParams();
@@ -67,6 +68,9 @@ export const PredictionViewPage = () => {
 
       <main className="max-w-2xl mx-auto px-3 sm:px-6 space-y-8">
         <section className="bg-slate-950 rounded-3xl border border-slate-800 p-6 shadow-xl">
+            <div className="mx-auto max-w-7xl px-4 py-2 text-right text-sm text-slate-400">
+                    Predictions lock at {formatDeadlineForUser(KICKOFF_DEADLINE)}
+                  </div>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-slate-400 uppercase tracking-widest">Loaded user</p>
