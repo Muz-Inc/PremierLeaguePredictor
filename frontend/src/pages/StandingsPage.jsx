@@ -1,7 +1,17 @@
-import { StandingsEntryCard } from '../Cards/StandingsEntryCard';
-import { getStandingsRowStyles } from '../../utils/styling';
+import { StandingsEntryCard } from '../components/Cards/StandingsEntryCard';
+import { getStandingsRowStyles } from '../utils/styling';
+import { useUserContext } from '../context/UserContext';
+import { useStandings } from '../hooks/useStandings';
+import { useEffect } from 'react';
+export const StandingsPage = () => {
+  
+  const { getToken } = useUserContext();
+  useEffect(() => {
+    console.log("token from useUserContext:", getToken);
+  }, [getToken]);
+  const { standings, standingsStatus, currentStandingsSeason } = useStandings(getToken);
 
-export const StandingsTab = ({ standings, standingsStatus, currentStandingsSeason }) => (
+  return (
   <div className="mt-6">
     <div className="flex items-center justify-between mb-4 gap-4">
       <div>
@@ -13,7 +23,7 @@ export const StandingsTab = ({ standings, standingsStatus, currentStandingsSeaso
 
     {standingsStatus ? (
       <p className="text-slate-400">{standingsStatus}</p>
-    ) : standings.length === 0 ? (
+    ) : !standings || standings.length === 0 ? (
       <p className="text-slate-400">No official table data available.</p>
     ) : (
       <div className="space-y-2">
@@ -28,4 +38,4 @@ export const StandingsTab = ({ standings, standingsStatus, currentStandingsSeaso
       </div>
     )}
   </div>
-);
+)};

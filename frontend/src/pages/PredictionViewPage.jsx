@@ -1,103 +1,72 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useParams } from 'react-router-dom';
 import { ViewNav } from '../components/Navigation/ViewNav';
 import { PredictionTable } from '../components/Prediction/PredictionTable';
 import { PredictionControls } from '../components/Prediction/PredictionControls';
 import { HelpModal } from '../components/Shared/HelpModal';
-import { INITIAL_TEAMS } from '../constants/teams';
+import { usePredictions } from '../hooks/usePredictions';
+import { KICKOFF_DEADLINE } from '../constants/teams';
 
-export const PredictionViewPage = ({
-  teams,
-  setTeams,
-  viewingUserId,
-  viewingUserName,
-  currentUserId,
-  isLocked,
-  isEditing,
-  setIsEditing,
-  isLoadingPredictions,
-  onDashboard,
-  saveStatus,
-  viewStatus,
-  saveToastMessage,
-  onSave
-}) => {
-  const [draggedIndex, setDraggedIndex] = useState(null);
+export const PredictionViewPage = () => {
+  const { userId } = useParams();
+  console.log('PredictionViewPage: userId from params:', userId);
+  const {
+    teams,
+    setTeams,
+    viewingUserId,
+    viewingUserName,
+    viewStatus,
+    saveStatus,
+    isLoadingPredictions,
+    isSaving,
+    isCurrentUserViewing,
+    savePredictions,
+  } = usePredictions(userId);
+
+  const [isEditing, setIsEditing] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
-  const dragItemNode = useRef(null);
+  const [saveToastMessage, setSaveToastMessage] = useState('');
+  const [isLocked, setIsLocked] = useState(() => new Date() >= KICKOFF_DEADLINE);
 
-  const viewingOwnPredictions = viewingUserId === currentUserId;
-  const canEdit = viewingUserId === currentUserId && !isLocked && isEditing;
+  useEffect(() => {
+    const updateLockState = () => setIsLocked(new Date() >= KICKOFF_DEADLINE);
+    updateLockState();
+    const intervalId = setInterval(updateLockState, 10000);
+    return () => clearInterval(intervalId);
+  }, []);
 
-  const reorderTeams = useCallback((fromIndex, toIndex) => {
-    if (fromIndex === toIndex || toIndex < 0 || toIndex >= teams.length || !canEdit) return;
-    const updated = [...teams];
-    const [movedTeam] = updated.splice(fromIndex, 1);
-    updated.splice(toIndex, 0, movedTeam);
-    setTeams(updated);
-  }, [teams, canEdit, setTeams]);
+  useEffect(() => {
+    setIsEditing(false);
+  }, [userId]);
 
-  const handleDragStart = (e, index) => {
-    if (!canEdit) {
-      e.preventDefault();
-      return;
-    }
-    setDraggedIndex(index);
-    dragItemNode.current = e.target;
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', index);
-  };
+  const viewingOwnPredictions = isCurrentUserViewing;
+  const canEdit = viewingOwnPredictions && !isLocked && isEditing;
 
-  const handleDragOver = (e, index) => {
-    e.preventDefault();
-    if (draggedIndex === null || draggedIndex === index || !canEdit) return;
-    reorderTeams(draggedIndex, index);
-    setDraggedIndex(index);
-  };
-
-  const handleDragEnd = () => {
-    setDraggedIndex(null);
-    dragItemNode.current = null;
-  };
-
-  const handleTouchStart = (index) => {
-    if (!canEdit) return;
-    setDraggedIndex(index);
-  };
-
-  const handleTouchMove = (e) => {
-    if (draggedIndex === null || !canEdit) return;
-    const touch = e.touches[0];
-    const targetElement = document.elementFromPoint(touch.clientX, touch.clientY);
-    if (!targetElement) return;
-
-    const liElement = targetElement.closest('[data-team-index]');
-    if (liElement) {
-      const targetIndex = parseInt(liElement.getAttribute('data-team-index'), 10);
-      if (!isNaN(targetIndex) && targetIndex !== draggedIndex) {
-        reorderTeams(draggedIndex, targetIndex);
-        setDraggedIndex(targetIndex);
-      }
+  const handleSavePredictions = async () => {
+    const result = await savePredictions();
+    if (result?.ok) {
+      setSaveToastMessage(result.message || 'Predictions saved successfully.');
+      setIsEditing(false);
     }
   };
-
-  const handleTouchEnd = () => {
-    setDraggedIndex(null);
-  };
-
-  const moveUp = (index) => reorderTeams(index, index - 1);
-  const moveDown = (index) => reorderTeams(index, index + 1);
 
   const handleEditToggle = useCallback(() => {
     if (isLocked || !viewingOwnPredictions) return;
     setIsEditing((prev) => !prev);
-  }, [isLocked, setIsEditing, viewingOwnPredictions]);
+  }, [isLocked, viewingOwnPredictions]);
+
+  useEffect(() => {
+    if (!saveToastMessage) return;
+    const timerId = setTimeout(() => setSaveToastMessage(''), 2800);
+    return () => clearTimeout(timerId);
+  }, [saveToastMessage]);
 
   return (
     <div className="min-h-screen bg-slate-900 text-white select-none">
       <ViewNav
         viewingUserName={viewingUserName}
         viewingOwnPredictions={viewingOwnPredictions}
-        onDashboard={onDashboard}
+        onDashboard={() => setIsEditing(false)}
         onHelpClick={() => setShowHelpModal(true)}
       />
 
@@ -129,27 +98,19 @@ export const PredictionViewPage = ({
 
         <PredictionTable
           teams={teams}
+          setTeams={setTeams}
           isLoadingPredictions={isLoadingPredictions}
           isLocked={isLocked}
           isEditing={isEditing}
           canEdit={canEdit}
-          draggedIndex={draggedIndex}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-          onDragOver={handleDragOver}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onMoveUp={moveUp}
-          onMoveDown={moveDown}
         />
 
         <PredictionControls
           viewingOwnPredictions={viewingOwnPredictions}
           isEditing={isEditing}
           isLocked={isLocked}
-          onEdit={() => setIsEditing(true)}
-          onSave={onSave}
+          isSaving={isSaving}
+          onSave={handleSavePredictions}
           onCancel={() => setIsEditing(false)}
         />
 
@@ -180,3 +141,4 @@ export const PredictionViewPage = ({
     </div>
   );
 };
+
