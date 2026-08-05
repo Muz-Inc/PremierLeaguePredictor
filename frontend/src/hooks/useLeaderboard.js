@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { API_BASE_URL } from '../constants/teams';
+import { useEffect } from 'react';
 
 export const useLeaderboard = (getToken) => {
   const [leaderboard, setLeaderboard] = useState([]);
@@ -26,6 +27,9 @@ export const useLeaderboard = (getToken) => {
       setLeaderboardStatus("Unable to load leaderboard.");
     }
   }, [getToken]);
+  useEffect(() => {
+    loadLeaderboard();
+  }, [loadLeaderboard]);
 
   return { leaderboard, leaderboardStatus, loadLeaderboard };
 };

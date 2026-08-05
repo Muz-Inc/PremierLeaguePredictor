@@ -24,8 +24,6 @@ const formatDeadlineForUser = (date) => {
 };
 
 export default function App() {
-  const { isLoaded, isSignedIn, getToken } = useAuth();
-  const { user } = useUser();
   
   const [pageMode, setPageMode] = useState("landing");
   const [isEditing, setIsEditing] = useState(false);
@@ -34,19 +32,7 @@ export default function App() {
   
   const currentUserId = user?.id ?? "";
   const { users, userListStatus, loadUserList } = useUsers(getToken);
-  const {
-    teams,
-    setTeams,
-    viewingUserId,
-    setViewingUserId,
-    viewingUserName,
-    setViewingUserName,
-    viewStatus,
-    saveStatus,
-    isLoadingPredictions,
-    loadUserPredictions: loadUserPredictionsHook,
-    savePredictions: savePredictionsHook,
-  } = usePredictions(getToken, currentUserId, users, user);
+
 
   // Check Lock Deadline on load
   useEffect(() => {

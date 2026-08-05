@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { API_BASE_URL } from '../constants/teams';
+import { useEffect } from 'react';
 
 export const useStandings = (getToken) => {
   const [standings, setStandings] = useState([]);
@@ -30,5 +31,10 @@ export const useStandings = (getToken) => {
     }
   }, [getToken]);
 
+  useEffect(() => {
+    loadStandings();
+  }, [loadStandings]);
+
   return { standings, standingsStatus, currentStandingsSeason, loadStandings };
 };
+
